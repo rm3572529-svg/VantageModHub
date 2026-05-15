@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>VantageModHub — Admin</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%232563eb'/><path d='M128 160l128 240 128-240H320L256 280 192 160z' fill='%23fff'/></svg>" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},colors:{brand:{50:'#eff6ff',100:'#dbeafe',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af'}},boxShadow:{soft:'0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06)',pop:'0 10px 30px rgba(37,99,235,.18)'}}}}</script>
+<style>
+  body{background:#fafbfc;color:#0f172a;font-family:Inter,system-ui,sans-serif}
+  *{-webkit-tap-highlight-color:transparent}
+  .card{background:#fff;border:1px solid #eef2f7;border-radius:18px}
+  .glass{background:rgba(255,255,255,.8);backdrop-filter:blur(14px)}
+  .input{width:100%;padding:10px 12px;background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;font-size:14px;outline:none}
+  .input:focus{border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}
+  .btn{padding:10px 14px;border-radius:12px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .btn-pri{background:#2563eb;color:#fff}.btn-pri:active{transform:scale(.97)}
+  .btn-sec{background:#f1f5f9;color:#0f172a}
+  .btn-dan{background:#fef2f2;color:#b91c1c}
+  .tab{padding:10px 12px;border-radius:12px;font-size:12px;font-weight:600;color:#64748b;white-space:nowrap}
+  .tab.active{background:#2563eb;color:#fff}
+  .fade-in{animation:fi .35s ease both}@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .scroll-hide::-webkit-scrollbar{display:none}.scroll-hide{scrollbar-width:none}
+</style>
+</head>
+<body class="pb-20">
+<header class="sticky top-0 z-30 glass border-b border-slate-100">
+  <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-xl bg-brand-600 grid place-items-center"><svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="currentColor"><path d="M5 6l7 13L19 6h-3l-4 7-4-7H5z"/></svg></div>
+    <div><div class="font-bold text-sm">VantageModHub</div><div class="text-[11px] text-slate-500">Admin Dashboard</div></div>
+    <div class="ml-auto flex items-center gap-2">
+      <a href="index.html" class="btn btn-sec">View Site</a>
+      <button onclick="exportData()" class="btn btn-sec">Export</button>
+    </div>
+  </div>
+  <div class="max-w-3xl mx-auto px-4 pb-3 flex gap-1 overflow-x-auto scroll-hide">
+    <button class="tab active" data-tab="dash" onclick="tab('dash')">Dashboard</button>
+    <button class="tab" data-tab="ver" onclick="tab('ver')">Versions</button>
+    <button class="tab" data-tab="popup" onclick="tab('popup')">Popups</button>
+    <button class="tab" data-tab="ai" onclick="tab('ai')">AI/Voice</button>
+    <button class="tab" data-tab="faq" onclick="tab('faq')">FAQ</button>
+    <button class="tab" data-tab="social" onclick="tab('social')">Social</button>
+    <button class="tab" data-tab="chat" onclick="tab('chat')">Chat</button>
+    <button class="tab" data-tab="set" onclick="tab('set')">Settings</button>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto p-4 space-y-4">
+
+  <section data-pane="dash" class="pane fade-in">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="card p-4"><div class="text-[11px] text-slate-500 uppercase">Total Visitors</div><div class="text-2xl font-bold mt-1" id="mVis">0</div></div>
+      <div class="card p-4"><div class="text-[11px] text-slate-500 uppercase">Downloads</div><div class="text-2xl font-bold mt-1 text-brand-600" id="mDown">0</div></div>
+      <div class="card p-4"><div class="text-[11px] text-slate-500 uppercase">Versions</div><div class="text-2xl font-bold mt-1" id="mVer">0</div></div>
+      <div class="card p-4"><div class="text-[11px] text-slate-500 uppercase">Avg Rating</div><div class="text-2xl font-bold mt-1 text-yellow-500" id="mRate">0.0</div></div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-3 mt-3">
+      <div class="card p-4">
+        <div class="text-sm font-semibold mb-3">Daily Traffic (last 7d)</div>
+        <div class="flex items-end gap-2 h-32" id="chart"></div>
+      </div>
+      <div class="card p-4">
+        <div class="text-sm font-semibold mb-3">Top Version</div>
+        <div id="topVer" class="text-sm text-slate-600">—</div>
+        <div class="mt-4 text-sm font-semibold">Live Visitors</div>
+        <div id="liveVis" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        <div class="mt-4 text-sm font-semibold">Devices</div>
+        <div class="text-xs text-slate-600 mt-1">Mobile 78% · Desktop 18% · Tablet 4%</div>
+      </div>
+    </div>
+    <div class="card p-4 mt-3">
+      <div class="text-sm font-semibold mb-3">Recent Ratings</div>
+      <div id="recentRate" class="space-y-2 text-sm"></div>
+    </div>
+  </section>
+
+  <section data-pane="ver" class="pane hidden">
+    <div class="card p-4">
+      <div class="text-sm font-semibold mb-3">Add / Edit Version</div>
+      <div class="grid md:grid-cols-2 gap-2">
+        <input id="vName" class="input" placeholder="Version name (e.g. V4 Premium)">
+        <select id="vCat" class="input"><option value="latest">Latest</option><option value="stable">Stable</option><option value="beta">Beta</option></select>
+        <input id="vLink" class="input md:col-span-2" placeholder="Download link (MediaFire/etc)">
+        <input id="vVideo" class="input md:col-span-2" placeholder="YouTube setup video URL (REQUIRED — from @vantageytgamer)">
+        <input id="vExpire" type="number" class="input" placeholder="Expire days" value="30">
+        <select id="vStatus" class="input"><option value="active">Active</option><option value="expired">Expired</option></select>
+        <textarea id="vChange" class="input md:col-span-2" rows="3" placeholder="Changelog"></textarea>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-2">⚠ Every version must include an official YouTube setup video from our channel before it can be saved.</p>
+      <div class="flex gap-2 mt-3">
+        <button onclick="saveVersion()" class="btn btn-pri">Save Version</button>
+        <button onclick="resetForm()" class="btn btn-sec">Clear</button>
+      </div>
+      <input type="hidden" id="vId">
+    </div>
+    <div class="card p-3 mt-3 flex flex-wrap gap-2 items-center">
+      <input id="vSearch" oninput="renderVer()" class="input flex-1 min-w-[160px]" placeholder="Search versions...">
+      <select id="vSort" onchange="renderVer()" class="input" style="width:auto">
+        <option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name A–Z</option>
+      </select>
+      <button onclick="delExpired()" class="btn btn-dan">Delete Expired</button>
+      <button onclick="delAllVersions()" class="btn btn-dan">Delete All</button>
+    </div>
+    <div class="mt-3 space-y-2" id="vList"></div>
+  </section>
+
+  <section data-pane="popup" class="pane hidden">
+    <div class="card p-4">
+      <div class="text-sm font-semibold mb-3">Announcement Popup</div>
+      <label class="flex items-center gap-2 mb-2 text-sm"><input type="checkbox" id="pEn" class="w-4 h-4 accent-brand-600"> Enable popup</label>
+      <input id="pTitle" class="input mb-2" placeholder="Title">
+      <textarea id="pBody" class="input" rows="3" placeholder="Message"></textarea>
+      <button onclick="savePopup()" class="btn btn-pri mt-3">Save</button>
+    </div>
+    <div class="card p-4 mt-3">
+      <div class="text-sm font-semibold mb-2">Trending Banner</div>
+      <input id="pTrend" class="input" placeholder="Trending text">
+      <button onclick="saveTrend()" class="btn btn-pri mt-3">Save</button>
+    </div>
+    <div class="card p-4 mt-3">
+      <div class="text-sm font-semibold mb-2">Update Ticker</div>
+      <input id="pTicker" class="input" placeholder="Ticker text (separated by •)">
+      <button onclick="saveTicker()" class="btn btn-pri mt-3">Save</button>
+    </div>
+  </section>
+
+  <section data-pane="ai" class="pane hidden">
+    <div class="card p-4">
+      <div class="text-sm font-semibold mb-2">AI Guide Greeting</div>
+      <textarea id="aiTxt" class="input" rows="4" placeholder="AI greeting / guide message"></textarea>
+      <button onclick="saveAi()" class="btn btn-pri mt-3">Save</button>
+    </div>
+  </section>
+
+  <section data-pane="faq" class="pane hidden">
+    <div class="card p-4">
+      <div class="text-sm font-semibold mb-2">Add FAQ</div>
+      <input id="fq" class="input mb-2" placeholder="Question">
+      <textarea id="fa" class="input" rows="2" placeholder="Answer"></textarea>
+      <button onclick="addFaq()" class="btn btn-pri mt-3">Add</button>
+    </div>
+    <div id="faqList" class="space-y-2 mt-3"></div>
+  </section>
+
+  <section data-pane="social" class="pane hidden">
+    <div class="card p-4 space-y-3">
+      <div><div class="text-xs font-semibold text-slate-500 mb-1">YouTube</div><input id="sYT" class="input"></div>
+      <div><div class="text-xs font-semibold text-slate-500 mb-1">Telegram</div><input id="sTG" class="input"></div>
+      <div><div class="text-xs font-semibold text-slate-500 mb-1">WhatsApp</div><input id="sWA" class="input"></div>
+      <button onclick="saveSocial()" class="btn btn-pri">Save</button>
+    </div>
+  </section>
+
+  <section data-pane="chat" class="pane hidden">
+    <div class="card p-4">
+      <div class="flex items-center justify-between mb-3"><div class="text-sm font-semibold">Community Messages</div><button onclick="clearChat()" class="btn btn-dan">Clear All</button></div>
+      <div id="chatAdmin" class="space-y-2 text-sm max-h-96 overflow-y-auto"></div>
+    </div>
+  </section>
+
+  <section data-pane="set" class="pane hidden">
+    <div class="card p-4 space-y-3">
+      <label class="flex items-center justify-between">
+        <span class="text-sm font-medium">Maintenance Mode</span>
+        <input type="checkbox" id="mMaint" class="w-5 h-5 accent-brand-600">
+      </label>
+      <button onclick="saveSettings()" class="btn btn-pri">Save</button>
+      <hr class="border-slate-100">
+      <div>
+        <div class="text-sm font-semibold mb-2">Import Data (JSON)</div>
+        <textarea id="impData" class="input" rows="4" placeholder='Paste JSON here'></textarea>
+        <button onclick="importData()" class="btn btn-sec mt-2">Import</button>
+      </div>
+      <hr class="border-slate-100">
+      <button onclick="resetAll()" class="btn btn-dan">Reset All Data</button>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden"></div>
+
+<script>
+const DEFAULTS={versions:[],social:{youtube:'https://youtube.com/@vantageytgamer?si=6YdS_jOzjsQuwg2A',telegram:'https://t.me/primebosslive',whatsapp:'https://whatsapp.com/channel/0029Vb6ZkXmJ3jv1PQ6CZs33'},popup:{enabled:false,title:'',body:''},maintenance:false,trending:'',ticker:'',faqs:[],aiText:'',downloads:0,ratings:[],visitors:0};
+function load(){try{return Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),JSON.parse(localStorage.getItem('vmh')||'{}'));}catch(e){return JSON.parse(JSON.stringify(DEFAULTS));}}
+function save(){localStorage.setItem('vmh',JSON.stringify(state));}
+let state=load();
+
+function tab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==id));
+  if(id==='dash')renderDash();
+  if(id==='ver')renderVer();
+  if(id==='popup')loadPopup();
+  if(id==='ai')document.getElementById('aiTxt').value=state.aiText||'';
+  if(id==='faq')renderFaqs();
+  if(id==='social')loadSocial();
+  if(id==='chat')renderChatAdmin();
+  if(id==='set')document.getElementById('mMaint').checked=!!state.maintenance;
+}
+
+function renderDash(){
+  state.visitors=(state.visitors||0)+1;save();
+  document.getElementById('mVis').textContent=(state.visitors).toLocaleString();
+  document.getElementById('mDown').textContent=(state.downloads||0).toLocaleString();
+  document.getElementById('mVer').textContent=state.versions.length;
+  const r=state.ratings||[];const avg=r.length?(r.reduce((a,b)=>a+b.stars,0)/r.length).toFixed(1):'5.0';
+  document.getElementById('mRate').textContent=avg;
+  document.getElementById('liveVis').textContent=20+Math.floor(Math.random()*180);
+  const counts={};(r||[]).forEach(x=>counts[x.id]=(counts[x.id]||0)+1);
+  let topId=null,topN=0;Object.keys(counts).forEach(k=>{if(counts[k]>topN){topN=counts[k];topId=k;}});
+  const top=state.versions.find(v=>v.id==topId)||state.versions[0];
+  document.getElementById('topVer').textContent=top?top.name+' — '+(topN||0)+' ratings':'No data';
+  // chart
+  const c=document.getElementById('chart');c.innerHTML='';
+  for(let i=0;i<7;i++){const h=20+Math.floor(Math.random()*100);const d=document.createElement('div');d.className='flex-1 bg-gradient-to-t from-brand-600 to-brand-500 rounded-t-md';d.style.height=h+'%';d.title=h+' visits';c.appendChild(d);}
+  document.getElementById('recentRate').innerHTML=(r.slice(-5).reverse()).map(x=>'<div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg"><span>'+'★'.repeat(x.stars)+' <span class="text-slate-500 text-xs">'+esc(x.comment||'No comment')+'</span></span><span class="text-[11px] text-slate-400">'+new Date(x.date).toLocaleDateString()+'</span></div>').join('')||'<div class="text-xs text-slate-400">No ratings yet.</div>';
+}
+
+function renderVer(){
+  const q=(document.getElementById('vSearch')?.value||'').toLowerCase();
+  const sort=document.getElementById('vSort')?.value||'new';
+  let list=[...state.versions].filter(v=>!q||v.name.toLowerCase().includes(q));
+  if(sort==='new')list.sort((a,b)=>b.date-a.date);
+  else if(sort==='old')list.sort((a,b)=>a.date-b.date);
+  else list.sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('vList').innerHTML=list.map(v=>{
+    const expired=v.status==='expired'||v.expire<Date.now();
+    return '<div class="card p-4 flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-semibold text-sm">'+esc(v.name)+' <span class="text-[11px] text-slate-400">('+v.cat+')</span> '+(expired?'<span class="text-[10px] bg-red-50 text-red-600 px-2 py-0.5 rounded-full ml-1">EXPIRED</span>':'<span class="text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full ml-1">ACTIVE</span>')+'</div><div class="text-[11px] text-slate-500 mt-0.5">'+new Date(v.date).toLocaleDateString()+'</div><div class="text-xs text-slate-600 mt-1 truncate">🔗 '+esc(v.link||'—')+'</div><div class="text-xs text-slate-600 mt-0.5 truncate">▶ '+esc(v.video||'no video')+'</div></div><div class="flex flex-col gap-1 shrink-0"><button onclick="editVer('+v.id+')" class="btn btn-sec">Edit</button><button onclick="delVer('+v.id+')" class="btn btn-dan">Delete</button></div></div>';
+  }).join('')||'<div class="text-xs text-slate-400 text-center py-6">No versions yet. Add your first version above.</div>';
+}
+function saveVersion(){
+  const id=+document.getElementById('vId').value||Date.now();
+  const data={id,name:document.getElementById('vName').value.trim(),cat:document.getElementById('vCat').value,link:document.getElementById('vLink').value.trim(),video:document.getElementById('vVideo').value.trim(),expire:Date.now()+(+document.getElementById('vExpire').value||30)*86400000,status:document.getElementById('vStatus').value,changelog:document.getElementById('vChange').value,date:Date.now()};
+  if(!data.name)return toast('Name required');
+  if(!data.link)return toast('Download link required');
+  if(!data.video)return toast('YouTube setup video URL is required');
+  if(!/youtu\.?be/i.test(data.video))return toast('Setup video must be a YouTube URL');
+  const i=state.versions.findIndex(x=>x.id===id);
+  if(i>=0)state.versions[i]={...state.versions[i],...data};else state.versions.push(data);
+  save();renderVer();resetForm();toast('Saved');
+}
+function editVer(id){const v=state.versions.find(x=>x.id===id);if(!v)return;document.getElementById('vId').value=v.id;document.getElementById('vName').value=v.name;document.getElementById('vCat').value=v.cat||'latest';document.getElementById('vLink').value=v.link||'';document.getElementById('vVideo').value=v.video||'';document.getElementById('vExpire').value=Math.max(0,Math.floor((v.expire-Date.now())/86400000));document.getElementById('vStatus').value=v.status||'active';document.getElementById('vChange').value=v.changelog||'';window.scrollTo({top:0,behavior:'smooth'});}
+function delVer(id){if(!confirm('Delete this version?'))return;state.versions=state.versions.filter(x=>x.id!==id);save();renderVer();toast('Deleted');}
+function delExpired(){const n=state.versions.filter(v=>v.status==='expired'||v.expire<Date.now()).length;if(!n)return toast('No expired versions');if(!confirm('Delete '+n+' expired version(s)?'))return;state.versions=state.versions.filter(v=>!(v.status==='expired'||v.expire<Date.now()));save();renderVer();toast(n+' deleted');}
+function delAllVersions(){if(!state.versions.length)return toast('Nothing to delete');if(!confirm('Delete ALL '+state.versions.length+' versions? This cannot be undone.'))return;if(!confirm('Are you absolutely sure?'))return;state.versions=[];save();renderVer();toast('All versions deleted');}
+function resetForm(){['vId','vName','vLink','vVideo','vChange'].forEach(i=>document.getElementById(i).value='');document.getElementById('vExpire').value=30;}
+
+function loadPopup(){document.getElementById('pEn').checked=!!state.popup.enabled;document.getElementById('pTitle').value=state.popup.title||'';document.getElementById('pBody').value=state.popup.body||'';document.getElementById('pTrend').value=state.trending||'';document.getElementById('pTicker').value=state.ticker||'';}
+function savePopup(){state.popup={enabled:document.getElementById('pEn').checked,title:document.getElementById('pTitle').value,body:document.getElementById('pBody').value};save();toast('Popup saved');}
+function saveTrend(){state.trending=document.getElementById('pTrend').value;save();toast('Saved');}
+function saveTicker(){state.ticker=document.getElementById('pTicker').value;save();toast('Saved');}
+
+function saveAi(){state.aiText=document.getElementById('aiTxt').value;save();toast('AI text saved');}
+
+function renderFaqs(){document.getElementById('faqList').innerHTML=(state.faqs||[]).map((f,i)=>'<div class="card p-3 flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-semibold">'+esc(f.q)+'</div><div class="text-xs text-slate-600 mt-1">'+esc(f.a)+'</div></div><button onclick="delFaq('+i+')" class="btn btn-dan shrink-0">Del</button></div>').join('')||'<div class="text-xs text-slate-400">No FAQs.</div>';}
+function addFaq(){const q=document.getElementById('fq').value.trim();const a=document.getElementById('fa').value.trim();if(!q||!a)return toast('Both required');state.faqs=state.faqs||[];state.faqs.push({q,a});save();document.getElementById('fq').value='';document.getElementById('fa').value='';renderFaqs();}
+function delFaq(i){state.faqs.splice(i,1);save();renderFaqs();}
+
+function loadSocial(){document.getElementById('sYT').value=state.social.youtube||'';document.getElementById('sTG').value=state.social.telegram||'';document.getElementById('sWA').value=state.social.whatsapp||'';}
+function saveSocial(){state.social={youtube:document.getElementById('sYT').value,telegram:document.getElementById('sTG').value,whatsapp:document.getElementById('sWA').value};save();toast('Social saved');}
+
+function renderChatAdmin(){const c=JSON.parse(localStorage.getItem('vmhChat')||'[]');document.getElementById('chatAdmin').innerHTML=c.slice().reverse().map((m,i)=>'<div class="flex items-start gap-2 p-2 bg-slate-50 rounded-lg"><div class="flex-1"><div class="text-[11px] text-slate-500"><b>'+esc(m.n)+'</b> · '+new Date(m.t).toLocaleString()+'</div><div>'+esc(m.m)+'</div></div><button onclick="delMsg('+i+')" class="btn btn-dan">Del</button></div>').join('')||'<div class="text-xs text-slate-400">No messages.</div>';}
+function delMsg(reverseIdx){let c=JSON.parse(localStorage.getItem('vmhChat')||'[]');c.splice(c.length-1-reverseIdx,1);localStorage.setItem('vmhChat',JSON.stringify(c));renderChatAdmin();}
+function clearChat(){if(!confirm('Clear all messages?'))return;localStorage.setItem('vmhChat','[]');renderChatAdmin();}
+
+function saveSettings(){state.maintenance=document.getElementById('mMaint').checked;save();toast('Settings saved');}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vmh-backup.json';a.click();}
+function importData(){try{const d=JSON.parse(document.getElementById('impData').value);state=Object.assign(state,d);save();toast('Imported');}catch(e){toast('Invalid JSON');}}
+function resetAll(){if(!confirm('Reset all data?'))return;localStorage.removeItem('vmh');localStorage.removeItem('vmhChat');state=load();toast('Reset complete');setTimeout(()=>location.reload(),700);}
+
+function toast(m){const t=document.getElementById('toast');t.innerHTML='<div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-pop">'+esc(m)+'</div>';t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),2200);}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+renderDash();
+</script>
+</body>
+</html>
